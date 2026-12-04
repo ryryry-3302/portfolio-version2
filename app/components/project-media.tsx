@@ -92,23 +92,28 @@ export function MediaCarousel({
 	if (items.length === 0 || !item) return null;
 
 	return (
-		<figure className="project-media my-10 overflow-hidden rounded-lg border border-white/10 bg-[#160d28]/80 shadow-[0_24px_80px_rgba(10,4,25,0.35)]">
+		<figure className="project-media my-8 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm dark:border-zinc-800/80 dark:bg-[#111114]">
 			{title ? (
-				<div className="border-b border-white/10 px-4 py-3 md:px-5">
-					<figcaption className="text-xs font-semibold uppercase tracking-normal text-[#ffde00]">
+				<div className="flex items-center justify-between border-b border-zinc-200/80 px-4 py-3 md:px-5 dark:border-zinc-800/80">
+					<figcaption className="font-mono text-xs font-medium uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
 						{title}
 					</figcaption>
+					{items.length > 1 ? (
+						<span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+							{active + 1} / {items.length}
+						</span>
+					) : null}
 				</div>
 			) : null}
 
-			<div className="relative bg-[#0b0714]">
+			<div className="relative bg-zinc-950">
 				<button
 					type="button"
 					onClick={() => setExpanded(true)}
 					className="group relative block aspect-video w-full overflow-hidden"
 				>
 					<MediaAsset item={item} />
-					<span className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur transition-colors group-hover:border-[#ffde00]/60 group-hover:text-[#ffde00]">
+					<span className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-black/60 text-white backdrop-blur transition-colors group-hover:border-white/40 group-hover:bg-black/80">
 						<Maximize2 className="h-4 w-4" />
 						<span className="sr-only">Expand media</span>
 					</span>
@@ -119,7 +124,7 @@ export function MediaCarousel({
 						<button
 							type="button"
 							onClick={() => goTo(-1)}
-							className="absolute left-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur transition-colors hover:border-[#ffde00]/60 hover:text-[#ffde00]"
+							className="absolute left-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg border border-white/15 bg-black/60 text-white backdrop-blur transition-colors hover:border-white/40 hover:bg-black/80"
 						>
 							<ChevronLeft className="h-5 w-5" />
 							<span className="sr-only">Previous media</span>
@@ -127,7 +132,7 @@ export function MediaCarousel({
 						<button
 							type="button"
 							onClick={() => goTo(1)}
-							className="absolute right-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur transition-colors hover:border-[#ffde00]/60 hover:text-[#ffde00]"
+							className="absolute right-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg border border-white/15 bg-black/60 text-white backdrop-blur transition-colors hover:border-white/40 hover:bg-black/80"
 						>
 							<ChevronRight className="h-5 w-5" />
 							<span className="sr-only">Next media</span>
@@ -137,7 +142,9 @@ export function MediaCarousel({
 			</div>
 
 			<div className="space-y-4 px-4 py-4 md:px-5">
-				<p className="text-sm leading-6 text-[#f5efe2]/80">{item.caption}</p>
+				<p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+					{item.caption}
+				</p>
 
 				{items.length > 1 ? (
 					<div className="grid grid-cols-3 gap-2 md:grid-cols-6">
@@ -146,10 +153,10 @@ export function MediaCarousel({
 								type="button"
 								key={media.src}
 								onClick={() => setActive(index)}
-								className={`aspect-video overflow-hidden rounded border transition-colors ${
+								className={`aspect-video overflow-hidden rounded-lg border bg-zinc-950 transition-all ${
 									index === active
-										? "border-[#ffde00]"
-										: "border-white/10 hover:border-white/40"
+										? "border-blue-600 ring-2 ring-blue-600/30 dark:border-sky-400 dark:ring-sky-400/30"
+										: "border-zinc-200 opacity-75 hover:opacity-100 dark:border-zinc-800"
 								}`}
 							>
 								<MediaAsset item={media} />
@@ -165,16 +172,16 @@ export function MediaCarousel({
 					<button
 						type="button"
 						onClick={() => setExpanded(false)}
-						className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:border-[#ffde00]/60 hover:text-[#ffde00]"
+						className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20"
 					>
 						<X className="h-5 w-5" />
 						<span className="sr-only">Close expanded media</span>
 					</button>
 					<div className="max-h-[86vh] w-full max-w-6xl">
-						<div className="aspect-video overflow-hidden rounded-lg border border-white/10 bg-black">
+						<div className="aspect-video overflow-hidden rounded-xl border border-white/15 bg-black">
 							<MediaAsset item={item} expanded />
 						</div>
-						<p className="mt-4 text-sm leading-6 text-white/75">
+						<p className="mt-4 text-sm leading-relaxed text-zinc-300">
 							{item.caption}
 						</p>
 					</div>
@@ -193,14 +200,14 @@ export function ResourceLinks({ links }: { links: ResourceLink[] }) {
 					href={link.href}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="group rounded-lg border border-[#ffde00]/20 bg-[#ffde00]/10 p-4 no-underline transition-colors hover:border-[#ffde00]/50 hover:bg-[#ffde00]/15"
+					className="group rounded-xl border border-zinc-200/80 bg-white p-4 no-underline shadow-sm transition-colors hover:border-blue-600/50 hover:bg-zinc-50 dark:border-zinc-800/80 dark:bg-[#111114] dark:hover:border-sky-400/50 dark:hover:bg-zinc-900"
 				>
-					<span className="flex items-center justify-between gap-4 text-sm font-semibold text-[#fff2bf]">
+					<span className="flex items-center justify-between gap-4 text-sm font-semibold text-zinc-900 group-hover:text-blue-600 dark:text-zinc-100 dark:group-hover:text-sky-400">
 						{link.label}
 						<ExternalLink className="h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
 					</span>
 					{link.description ? (
-						<span className="mt-2 block text-sm leading-6 text-white/60">
+						<span className="mt-1.5 block text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
 							{link.description}
 						</span>
 					) : null}

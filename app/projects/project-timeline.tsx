@@ -1,5 +1,8 @@
-import Link from "next/link";
+"use client";
+
 import { ArrowUpRight, Github, Globe2 } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
 import type { Project } from "./data";
 
 export type TimelineProject = Project & {
@@ -12,23 +15,26 @@ export type TimelineProject = Project & {
 };
 
 type Props = {
+	spotlightProject?: TimelineProject;
 	featuredProjects: TimelineProject[];
 	projects: TimelineProject[];
-	headlineClassName: string;
-	bodyClassName: string;
 	featuredLabel?: string;
 	fullTimelineLabel?: string;
-	showFeaturedLabel?: boolean;
 };
 
 const categoryStyles: Record<string, string> = {
-	AI: "border-[#f3b45a]/30 bg-[#f3b45a]/10 text-[#f7c983]",
-	Automation: "border-[#c7b7ff]/30 bg-[#c7b7ff]/10 text-[#d9cdff]",
-	Embedded: "border-[#7dd3c7]/30 bg-[#7dd3c7]/10 text-[#c7f4ec]",
-	Fintech: "border-[#84b6ff]/30 bg-[#84b6ff]/10 text-[#d8e8ff]",
-	Hardware: "border-[#ff9b7a]/30 bg-[#ff9b7a]/10 text-[#ffd6c9]",
-	Robotics: "border-[#86d39a]/30 bg-[#86d39a]/10 text-[#d3f5da]",
-	Web: "border-[#b7a4ff]/30 bg-[#b7a4ff]/10 text-[#e5deff]",
+	AI: "border-amber-300/70 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300",
+	Automation:
+		"border-violet-300/70 bg-violet-50 text-violet-800 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300",
+	Embedded:
+		"border-teal-300/70 bg-teal-50 text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-300",
+	Fintech:
+		"border-sky-300/70 bg-sky-50 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300",
+	Hardware:
+		"border-orange-300/70 bg-orange-50 text-orange-800 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300",
+	Robotics:
+		"border-emerald-300/70 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300",
+	Web: "border-blue-300/70 bg-blue-50 text-blue-800 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300",
 };
 
 function formatDate(date?: string) {
@@ -49,7 +55,10 @@ function formatDate(date?: string) {
 }
 
 function getCategoryClasses(category: string) {
-	return categoryStyles[category] ?? "border-white/15 bg-white/5 text-white/75";
+	return (
+		categoryStyles[category] ??
+		"border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+	);
 }
 
 function ProjectPreview({
@@ -60,14 +69,16 @@ function ProjectPreview({
 	featured: boolean;
 }) {
 	const heightClass = featured
-		? "min-h-[22rem] md:min-h-[28rem]"
-		: "min-h-[18rem] md:min-h-[22rem]";
+		? "min-h-[16rem] md:min-h-[21rem]"
+		: "min-h-[14rem] md:min-h-[18rem]";
 
 	if (project.previewType === "video") {
 		return (
-			<div className={`relative overflow-hidden bg-[#111723] ${heightClass}`}>
+			<div
+				className={`relative overflow-hidden bg-zinc-950 ${heightClass}`}
+			>
 				<video
-					className="h-full w-full object-cover"
+					className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
 					autoPlay
 					muted
 					loop
@@ -78,36 +89,35 @@ function ProjectPreview({
 				>
 					<source src={project.previewSrc} />
 				</video>
-				<div className="absolute inset-0 bg-gradient-to-tr from-[#09111d]/70 via-transparent to-[#d4a75d]/10" />
 			</div>
 		);
 	}
 
 	if (project.previewType === "embed") {
 		return (
-			<div className={`relative overflow-hidden bg-[#111723] ${heightClass}`}>
+			<div
+				className={`relative overflow-hidden bg-zinc-950 ${heightClass}`}
+			>
 				<iframe
-					className="absolute inset-0 h-full w-full scale-[1.02] pointer-events-none"
+					className="pointer-events-none absolute inset-0 h-full w-full scale-[1.02]"
 					src={project.previewSrc}
 					title={project.previewAlt}
 					loading="lazy"
 					allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
 					allowFullScreen
 				/>
-				<div className="absolute inset-0 bg-gradient-to-tr from-[#09111d]/80 via-[#09111d]/15 to-[#d4a75d]/10" />
 			</div>
 		);
 	}
 
 	return (
-		<div className={`relative overflow-hidden bg-[#111723] ${heightClass}`}>
+		<div className={`relative overflow-hidden bg-zinc-950 ${heightClass}`}>
 			<img
 				src={project.previewSrc}
 				alt={project.previewAlt}
 				loading="lazy"
-				className="h-full w-full object-cover"
+				className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
 			/>
-			<div className="absolute inset-0 bg-gradient-to-tr from-[#09111d]/75 via-transparent to-[#d4a75d]/10" />
 		</div>
 	);
 }
@@ -116,103 +126,101 @@ function ProjectEntry({
 	project,
 	index,
 	featured = false,
-	headlineClassName,
-	bodyClassName,
 }: {
 	project: TimelineProject;
 	index: number;
 	featured?: boolean;
-	headlineClassName: string;
-	bodyClassName: string;
 }) {
 	const date = formatDate(project.date);
 	const reverse = !featured && index % 2 === 1;
 
 	return (
-		<article className="group relative grid gap-5 lg:grid-cols-[9rem,1fr] lg:gap-8">
-			<div className="hidden lg:flex lg:flex-col lg:items-end lg:pt-8">
-				<span className="text-[0.72rem] uppercase tracking-[0.32em] text-white/35">
+		<article className="group relative grid gap-4 lg:grid-cols-[7rem,1fr] lg:gap-8">
+			<div className="hidden lg:flex lg:flex-col lg:items-end lg:pt-7">
+				<span className="font-mono text-xs font-medium text-zinc-500 dark:text-zinc-400">
 					{date.year}
 				</span>
-				<span className="mt-3 h-16 w-px bg-gradient-to-b from-[#d4a75d]/60 to-white/10" />
+				<span className="mt-3 h-14 w-px bg-zinc-200 dark:bg-zinc-800" />
 			</div>
 
-			<div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#0f1622]/92 shadow-[0_30px_120px_rgba(3,8,18,0.55)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:border-[#d4a75d]/30">
+			<div className="relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-zinc-300 group-hover:shadow-[0_10px_30px_rgba(0,0,0,0.06)] dark:border-zinc-800/80 dark:bg-[#111114] dark:shadow-none dark:group-hover:border-zinc-700">
 				<Link
 					href={`/projects/${project.slug}`}
-					className="absolute inset-0 z-20 rounded-[2rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f1c27d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b111b]"
+					className="absolute inset-0 z-20 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAFA] dark:focus-visible:ring-sky-400 dark:focus-visible:ring-offset-[#09090B]"
 				>
 					<span className="sr-only">View details for {project.title}</span>
 				</Link>
 
-				<div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_top_left,rgba(212,167,93,0.16),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(110,124,155,0.18),transparent_30%)]" />
-
 				<div
 					className={`relative z-10 grid ${
 						featured
-							? "xl:grid-cols-[1.2fr,0.8fr]"
+							? "xl:grid-cols-[1.15fr,0.85fr]"
 							: "xl:grid-cols-[1.05fr,0.95fr]"
 					}`}
 				>
-					<div className={reverse ? "xl:order-2" : undefined}>
+					<div
+						className={`border-b border-zinc-200/80 xl:border-b-0 dark:border-zinc-800/80 ${
+							reverse
+								? "xl:order-2 xl:border-l"
+								: "xl:border-r"
+						}`}
+					>
 						<ProjectPreview project={project} featured={featured} />
 					</div>
 
 					<div
-						className={`flex flex-col justify-between gap-8 p-6 md:p-8 xl:p-10 ${
-							reverse ? "xl:order-1" : undefined
+						className={`flex flex-col justify-between gap-6 p-6 md:p-8 ${
+							reverse ? "xl:order-1" : ""
 						}`}
 					>
 						<div>
-							<div className="flex flex-wrap items-center gap-3">
+							<div className="flex flex-wrap items-center gap-2.5">
 								<span
-									className={`rounded-full border px-3 py-1 text-[0.68rem] font-medium uppercase tracking-[0.24em] ${getCategoryClasses(
+									className={`rounded-md border px-2.5 py-0.5 font-mono text-[11px] font-medium ${getCategoryClasses(
 										project.category,
 									)}`}
 								>
 									{project.category}
 								</span>
-								<span className="text-[0.72rem] uppercase tracking-[0.28em] text-white/45">
+								<span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
 									{date.short}
 								</span>
 								{project.featured ? (
-									<span className="rounded-full border border-[#f1c27d]/25 bg-[#f1c27d]/10 px-3 py-1 text-[0.68rem] uppercase tracking-[0.24em] text-[#f3cf9f]">
+									<span className="rounded-md border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
 										Featured
 									</span>
 								) : null}
 							</div>
 
 							<h2
-								className={`mt-5 text-3xl leading-none text-[#f5efe2] md:text-5xl ${
-									featured ? "xl:text-6xl" : ""
-								} ${headlineClassName}`}
+								className={`mt-4 font-semibold tracking-tight text-zinc-900 transition-colors group-hover:text-blue-600 dark:text-zinc-100 dark:group-hover:text-sky-400 ${
+									featured ? "text-2xl md:text-3xl" : "text-xl md:text-2xl"
+								}`}
 							>
 								{project.title}
 							</h2>
 
-							<p
-								className={`mt-5 max-w-2xl text-sm leading-7 text-white/72 md:text-base ${bodyClassName}`}
-							>
+							<p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 md:text-[15px] dark:text-zinc-400">
 								{project.description}
 							</p>
 						</div>
 
-						<div className="flex flex-wrap items-center gap-4 text-xs uppercase tracking-[0.22em] text-white/45">
+						<div className="flex flex-wrap items-center gap-4 border-t border-zinc-200/70 pt-4 text-xs font-medium text-zinc-500 dark:border-zinc-800/70 dark:text-zinc-400">
 							{project.repository ? (
-								<span className="inline-flex items-center gap-2">
+								<span className="inline-flex items-center gap-1.5">
 									<Github className="h-3.5 w-3.5" />
 									Code
 								</span>
 							) : null}
 							{project.url ? (
-								<span className="inline-flex items-center gap-2">
+								<span className="inline-flex items-center gap-1.5">
 									<Globe2 className="h-3.5 w-3.5" />
 									Live demo
 								</span>
 							) : null}
-							<span className="inline-flex items-center gap-2 text-[#f1c27d]">
-								View more
-								<ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+							<span className="ml-auto inline-flex items-center gap-1.5 text-zinc-900 group-hover:text-blue-600 dark:text-zinc-200 dark:group-hover:text-sky-400">
+								Read case study
+								<ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
 							</span>
 						</div>
 					</div>
@@ -223,63 +231,166 @@ function ProjectEntry({
 }
 
 export function ProjectTimeline({
+	spotlightProject,
 	featuredProjects,
 	projects,
-	headlineClassName,
-	bodyClassName,
-	featuredLabel = "Featured work",
-	fullTimelineLabel = "Full timeline",
-	showFeaturedLabel = true,
+	featuredLabel = "Featured Work",
+	fullTimelineLabel = "Chronological Archive",
 }: Props) {
+	const [selectedCategory, setSelectedCategory] = useState<string>("All");
+
+	const allProjects = useMemo(() => {
+		const list: TimelineProject[] = [];
+		if (spotlightProject) list.push(spotlightProject);
+		list.push(...featuredProjects, ...projects);
+		return list;
+	}, [spotlightProject, featuredProjects, projects]);
+
+	const categoryCounts = useMemo(() => {
+		const counts = new Map<string, number>();
+		for (const project of allProjects) {
+			counts.set(project.category, (counts.get(project.category) ?? 0) + 1);
+		}
+		const relevanceOrder = [
+			"Robotics",
+			"AI",
+			"Embedded",
+			"Hardware",
+			"Automation",
+			"Web",
+			"Fintech",
+		];
+		return Array.from(counts.entries()).sort((a, b) => {
+			const idxA = relevanceOrder.indexOf(a[0]);
+			const idxB = relevanceOrder.indexOf(b[0]);
+			const rankA = idxA === -1 ? Number.MAX_SAFE_INTEGER : idxA;
+			const rankB = idxB === -1 ? Number.MAX_SAFE_INTEGER : idxB;
+			if (rankA !== rankB) return rankA - rankB;
+			return b[1] - a[1];
+		});
+	}, [allProjects]);
+
+	const filteredProjects = useMemo(() => {
+		if (selectedCategory === "All") return [];
+		return allProjects
+			.filter((project) => project.category === selectedCategory)
+			.sort(
+				(a, b) =>
+					new Date(b.date ?? Number.NEGATIVE_INFINITY).getTime() -
+					new Date(a.date ?? Number.NEGATIVE_INFINITY).getTime(),
+			);
+	}, [allProjects, selectedCategory]);
+
 	return (
-		<div className="space-y-12 md:space-y-14">
-			{featuredProjects.length > 0 ? (
-				<section className="space-y-10">
-					{showFeaturedLabel ? (
-						<div className="flex items-center gap-4">
-							<p className="shrink-0 text-[0.7rem] uppercase tracking-[0.36em] text-white/45">
-								{featuredLabel}
-							</p>
-							<span className="h-px flex-1 bg-white/10" />
-						</div>
-					) : null}
-					<div className="space-y-8">
-						{featuredProjects.map((project, index) => (
-							<ProjectEntry
-								key={project.slug}
-								project={project}
-								index={index}
-								featured
-								headlineClassName={headlineClassName}
-								bodyClassName={bodyClassName}
-							/>
-						))}
-					</div>
-				</section>
-			) : null}
+		<div className="space-y-12">
+			{/* Interactive Category Filter */}
+			<div className="flex flex-wrap items-center gap-2 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/80">
+				<button
+					type="button"
+					onClick={() => setSelectedCategory("All")}
+					className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+						selectedCategory === "All"
+							? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+							: "border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
+					}`}
+				>
+					All ({allProjects.length})
+				</button>
+				{categoryCounts.map(([category, count]) => (
+					<button
+						key={category}
+						type="button"
+						onClick={() => setSelectedCategory(category)}
+						className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+							selectedCategory === category
+								? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+								: "border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
+						}`}
+					>
+						{category} ({count})
+					</button>
+				))}
+			</div>
 
-			{projects.length > 0 ? (
-				<section className="space-y-10">
+			{selectedCategory !== "All" ? (
+				<section className="space-y-8">
 					<div className="flex items-center gap-4">
-						<p className="shrink-0 text-[0.7rem] uppercase tracking-[0.36em] text-white/45">
-							{fullTimelineLabel}
+						<p className="shrink-0 font-mono text-xs uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+							{selectedCategory} · {filteredProjects.length}{" "}
+							{filteredProjects.length === 1 ? "project" : "projects"}
 						</p>
-						<span className="h-px flex-1 bg-white/10" />
+						<span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
 					</div>
-
 					<div className="space-y-8">
-						{projects.map((project, index) => (
+						{filteredProjects.map((project, index) => (
 							<ProjectEntry
 								key={project.slug}
 								project={project}
 								index={index}
-								headlineClassName={headlineClassName}
-								bodyClassName={bodyClassName}
 							/>
 						))}
 					</div>
 				</section>
-			) : null}
+			) : (
+				<>
+					{spotlightProject ? (
+						<section className="space-y-6">
+							<div className="flex items-center gap-4">
+								<p className="shrink-0 font-mono text-xs uppercase tracking-widest text-blue-600 dark:text-sky-400">
+									Spotlight
+								</p>
+								<span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+							</div>
+							<ProjectEntry
+								project={spotlightProject}
+								index={0}
+								featured
+							/>
+						</section>
+					) : null}
+
+					{featuredProjects.length > 0 ? (
+						<section className="space-y-8">
+							<div className="flex items-center gap-4">
+								<p className="shrink-0 font-mono text-xs uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+									{featuredLabel}
+								</p>
+								<span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+							</div>
+							<div className="space-y-8">
+								{featuredProjects.map((project, index) => (
+									<ProjectEntry
+										key={project.slug}
+										project={project}
+										index={index}
+										featured
+									/>
+								))}
+							</div>
+						</section>
+					) : null}
+
+					{projects.length > 0 ? (
+						<section className="space-y-8">
+							<div className="flex items-center gap-4">
+								<p className="shrink-0 font-mono text-xs uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+									{fullTimelineLabel}
+								</p>
+								<span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+							</div>
+							<div className="space-y-8">
+								{projects.map((project, index) => (
+									<ProjectEntry
+										key={project.slug}
+										project={project}
+										index={index}
+									/>
+								))}
+							</div>
+						</section>
+					) : null}
+				</>
+			)}
 		</div>
 	);
 }

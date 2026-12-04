@@ -1,8 +1,39 @@
+import type { Metadata } from "next";
+import { Footer } from "../components/footer";
 import { Navigation } from "../components/nav";
+import {
+	StructuredData,
+	buildProjectsCollectionJsonLd,
+} from "../components/structured-data";
+import { SITE_URL } from "../lib/site";
 import { getAllProjects, type Project } from "./data";
 import { ProjectTimeline, type TimelineProject } from "./project-timeline";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+	title: "Robotics, Embodied AI & Systems Projects",
+	description:
+		"Technical case studies by Ryan Leong across stereo visual-inertial ORB-SLAM3, 6-DoF electromagnetic tracking, ROS SLAM robotics, Keil RTX RTOS firmware, Verilog FPGA 1PPS synthesis, and applied AI.",
+	alternates: {
+		canonical: "/projects",
+	},
+	openGraph: {
+		title: "Robotics, Embodied AI & Systems Projects | Ryan Leong",
+		description:
+			"Technical case studies across visual-inertial SLAM, custom 6-DoF electromagnetic tracking, ROS navigation, real-time RTOS firmware, and FPGA timing synthesis.",
+		url: `${SITE_URL}/projects`,
+		type: "website",
+		images: [
+			{
+				url: "/og.png",
+				width: 1200,
+				height: 630,
+				alt: "Ryan Leong — Robotics & Systems Projects",
+			},
+		],
+	},
+};
 
 function hasTimelineFields(project: Project): project is TimelineProject {
 	return (
@@ -18,11 +49,15 @@ export default async function ProjectsPage() {
 	const selectedSlug = "orb-slam3-stereo";
 	const featuredOrder = [
 		"emf-full-body-tracking",
+		"remote-controlled-robot",
+		"rtx-rtos-car",
+		"fpga-synthesizer",
+		"data-collection-server",
 		"flair-ai",
-		"leasy",
-		"rnz",
 		"medbox-ai",
 		"watchdocks",
+		"leasy",
+		"rnz",
 	];
 
 	const published = allProjects
@@ -39,7 +74,7 @@ export default async function ProjectsPage() {
 	);
 	const featuredProjects = featuredOrder
 		.map((slug) => published.find((project) => project.slug === slug))
-		.filter((project): project is typeof published[number] => Boolean(project));
+		.filter((project): project is TimelineProject => Boolean(project));
 	const excludedSlugs = new Set([
 		selectedSlug,
 		...featuredProjects.map((project) => project.slug),
@@ -49,54 +84,43 @@ export default async function ProjectsPage() {
 	);
 
 	return (
-		<div
-			data-projects-editorial="true"
-			className="relative min-h-screen overflow-hidden bg-[#1a0d2e] text-[#f5efe2] font-sans"
-		>
-			<div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,222,0,0.12),transparent_26%),radial-gradient(circle_at_18%_20%,rgba(106,90,205,0.18),transparent_32%),radial-gradient(circle_at_82%_14%,rgba(59,76,202,0.16),transparent_28%),linear-gradient(180deg,#24153f_0%,#1a0d2e_42%,#130a22_100%)]" />
-			<div className="absolute inset-0 opacity-[0.1] [background-image:linear-gradient(to_right,rgba(255,255,255,0.32)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.32)_1px,transparent_1px)] [background-size:72px_72px]" />
-			<div className="absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-[#ffde00]/10 via-[#6a5acd]/8 to-transparent blur-3xl" />
-
+		<div className="min-h-screen">
+			<StructuredData data={buildProjectsCollectionJsonLd(published)} />
 			<Navigation />
 
-			<main className="relative z-10 mx-auto max-w-7xl px-6 pb-24 pt-24 md:px-8 md:pt-28 lg:px-12 lg:pt-32">
-				<section className="mx-auto max-w-6xl">
-					<p className="text-[0.72rem] uppercase tracking-[0.4em] text-[#f1c27d]">
-						Selected work
+			<main className="mx-auto max-w-6xl px-6 pb-24 pt-28 md:pt-32">
+				<header className="mb-10 border-b border-zinc-200/80 pb-8 dark:border-zinc-800/80">
+					<p className="font-mono text-xs uppercase tracking-widest text-blue-600 dark:text-sky-400">
+						Archive &amp; Case Studies
 					</p>
-
-					<div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-[0.72rem] uppercase tracking-[0.32em] text-white/45">
-						<span>{published.length} published projects</span>
-						<span className="h-1 w-1 rounded-full bg-white/35" />
-						<span></span>
-						<span className="h-1 w-1 rounded-full bg-white/35" />
-						<span></span>
+					<h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl dark:text-zinc-50">
+						Robotics, Embodied AI &amp; Systems Projects
+					</h1>
+					<p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 md:text-base dark:text-zinc-400">
+						Production and research engineering spanning stereo visual-inertial
+						ORB-SLAM3, custom 6-DoF electromagnetic tracking hardware, ROS SLAM
+						robotics, Keil RTX RTOS firmware, Verilog FPGA 1PPS synthesis, and
+						applied AI systems.
+					</p>
+					<div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+						<span>{published.length} Published Projects</span>
+						<span aria-hidden="true">·</span>
+						<span>Robotics, Embodied AI, Embedded &amp; Hardware</span>
+						<span aria-hidden="true">·</span>
+						<span>2017 — 2025</span>
 					</div>
-				</section>
+				</header>
 
-				<section className="mx-auto mt-10 max-w-6xl md:mt-12">
-					{selectedProject ? (
-						<div className="mb-12 md:mb-16">
-							<ProjectTimeline
-								featuredProjects={[selectedProject]}
-								projects={[]}
-								headlineClassName="font-display"
-								bodyClassName="font-sans"
-								showFeaturedLabel={false}
-							/>
-						</div>
-					) : null}
-
-					<ProjectTimeline
-						featuredProjects={featuredProjects}
-						projects={remainingProjects}
-						headlineClassName="font-display"
-						bodyClassName="font-sans"
-						featuredLabel="Featured work"
-						fullTimelineLabel="Full timeline"
-					/>
-				</section>
+				<ProjectTimeline
+					spotlightProject={selectedProject}
+					featuredProjects={featuredProjects}
+					projects={remainingProjects}
+					featuredLabel="Featured Work"
+					fullTimelineLabel="Chronological Archive"
+				/>
 			</main>
+
+			<Footer />
 		</div>
 	);
 }

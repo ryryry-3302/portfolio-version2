@@ -1,38 +1,58 @@
 "use client";
+
 import { motion } from "framer-motion";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 
 interface SectionProps {
 	id: string;
+	index?: string;
+	eyebrow?: string;
 	title?: string;
+	subtitle?: string;
 	children: ReactNode;
 	className?: string;
 }
 
-export function Section({ id, title, children, className = "" }: SectionProps) {
+export function Section({
+	id,
+	index,
+	eyebrow,
+	title,
+	subtitle,
+	children,
+	className = "",
+}: SectionProps) {
 	return (
-		<section
-			id={id}
-			className={`py-20 md:py-28 lg:py-32 px-6 ${className}`}
-		>
-			<div className="max-w-7xl mx-auto">
-				{title && (
+		<section id={id} className={`scroll-mt-20 px-6 py-16 md:py-24 ${className}`}>
+			<div className="mx-auto max-w-6xl">
+				{title ? (
 					<motion.div
-						initial={{ opacity: 0, y: 20 }}
+						initial={false}
 						whileInView={{ opacity: 1, y: 0 }}
-						viewport={{ once: true }}
-						transition={{ duration: 0.6 }}
-						className="mb-16 md:mb-20"
+						viewport={{ once: true, margin: "-60px" }}
+						transition={{ duration: 0.35 }}
+						className="mb-10 border-b border-zinc-200/80 pb-5 dark:border-zinc-800/80"
 					>
-						<h2 className="text-2xl md:text-4xl font-pixel mb-6 text-center text-pokemon-yellow pokemon-glow uppercase tracking-tighter">
-							{title}
-						</h2>
-						<div className="w-48 h-2 bg-pokemon-yellow mx-auto pixel-border" />
+						{(index || eyebrow) && (
+							<p className="mb-2 font-mono text-xs uppercase tracking-widest text-blue-600 dark:text-sky-400">
+								{index ? `${index} — ` : ""}
+								{eyebrow ?? title}
+							</p>
+						)}
+						<div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
+							<h2 className="text-2xl font-semibold tracking-tight text-zinc-900 md:text-3xl dark:text-zinc-100">
+								{title}
+							</h2>
+							{subtitle ? (
+								<p className="max-w-xl text-sm text-zinc-500 dark:text-zinc-400">
+									{subtitle}
+								</p>
+							) : null}
+						</div>
 					</motion.div>
-				)}
+				) : null}
 				{children}
 			</div>
 		</section>
 	);
 }
-

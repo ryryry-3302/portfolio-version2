@@ -1,9 +1,9 @@
 "use client";
+
 import { motion } from "framer-motion";
-import { Card } from "./card";
+import { ArrowUpRight, Trophy } from "lucide-react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
-import { useRef, useState, useEffect } from "react";
+import { Card } from "./card";
 
 interface Project {
 	slug: string;
@@ -16,91 +16,95 @@ interface Project {
 	previewSrc: string;
 	previewPoster?: string;
 	previewAlt: string;
+	award?: string;
 }
 
 const projects: Project[] = [
 	{
-		slug: "flair-ai",
-		category: "AI",
-		date: "Mar 2025",
-		title: "Flair AI",
-		description:
-			"AI writing assistant for 826 Valencia with automated essay grading, voice feedback, and live writing metrics.",
-		tags: ["React", "Twilio", "Gemini"],
-		previewType: "image",
-		previewSrc: "/flairaicover.png",
-		previewAlt: "Flair AI writing assistant cover image.",
-	},
-	{
 		slug: "orb-slam3-stereo",
-		category: "Robotics",
+		category: "Robotics / SLAM",
 		date: "May 2025",
-		title: "ORB SLAM3",
+		title: "Stereo Visual-Inertial ORB-SLAM3",
 		description:
-			"Visual-inertial SLAM pipeline tuned for a stereo robotics camera stack with real-time 6-DOF tracking.",
-		tags: ["C++", "OpenCV", "VIO"],
+			"Real-time 6-DOF visual-inertial SLAM integrated into a UMI gripper stack using OAK-D stereo cameras, Kalibr IMU calibration, and Rerun trajectory logging.",
+		tags: ["C++", "ORB-SLAM3", "VIO", "Kalibr", "OAK-D"],
 		previewType: "video",
 		previewSrc: "/orb_slam_demo_video_pretty.mp4",
-		previewAlt: "ORB SLAM3 stereo camera demo.",
+		previewAlt: "ORB SLAM3 stereo camera demo with live visual-inertial tracking.",
 	},
 	{
 		slug: "emf-full-body-tracking",
-		category: "Robotics/Embedded",
+		category: "Robotics / Embedded",
 		date: "Jan 2025",
-		title: "EMF Full Body Tracking",
+		title: "6-DoF Electromagnetic Pose Tracking",
 		description:
-			"Custom 6-DOF tracking system using electromagnetic sensing, hardware design, and machine learning.",
-		tags: ["Embedded", "ML", "Hardware"],
+			"1.5 m range 6-DoF electromagnetic tracking achieving 1 cm positional and 5° angular accuracy via Helmholtz coils, custom KiCad PCBs, STM32 firmware, and ML.",
+		tags: ["STM32", "KiCad PCB", "Helmholtz Coils", "ML", "Onshape"],
 		previewType: "video",
 		previewSrc: "/emf_tracking_v2.mov",
 		previewPoster: "/emfgraph1.png",
-		previewAlt: "EMF full body tracking demo.",
-	},
-	{
-		slug: "leasy",
-		category: "Web",
-		date: "Sep 2025",
-		title: "Leasy",
-		description:
-			"Lease-takeover marketplace with interactive maps, fast filtering, and a housing-search flow tuned for SF renters.",
-		tags: ["Next.js", "Mapbox", "TypeScript"],
-		previewType: "video",
-		previewSrc: "/leasy.mp4",
-		previewAlt: "Leasy product demo.",
-	},
-	{
-		slug: "rnz",
-		category: "Web/3D",
-		date: "Dec 2025",
-		title: "RnZ",
-		description:
-			"3D BTO renovation designer with live floor planning, furniture placement, and real-time rendering.",
-		tags: ["Three.js", "Next.js", "Blueprint3D"],
-		previewType: "video",
-		previewSrc: "/RnZ.mp4",
-		previewAlt: "RnZ 3D design walkthrough.",
+		previewAlt: "6-DoF electromagnetic tracking demo showing live pose estimation.",
 	},
 	{
 		slug: "remote-controlled-robot",
-		category: "Robotics",
+		category: "Robotics / ROS",
 		date: "Apr 2024",
-		title: "Remote-controlled Robot with SLAM",
+		title: "ROS & RPLIDAR SLAM Search-and-Rescue Robot",
 		description:
-			"Search-and-rescue robot with RPLIDAR mapping, ROS, four-direction drive control, and onboard sensing.",
-		tags: ["ROS", "Arduino", "RPLIDAR"],
+			"Autonomous and teleoperated search-and-rescue mobile robot built with ROS, C++, RPLIDAR 2D SLAM mapping in RViz, Arduino motor control, and onboard sensing.",
+		tags: ["ROS", "C++", "RPLIDAR", "RViz", "Embedded Linux"],
 		previewType: "image",
 		previewSrc:
 			"https://ryryry-3302.github.io/My-Portfolio/images/photo_6141190599601142092_y.jpg",
-		previewAlt: "Remote controlled robot platform.",
+		previewAlt: "Remote controlled robot platform used for SLAM experiments.",
+	},
+	{
+		slug: "rtx-rtos-car",
+		category: "Embedded / RTOS",
+		date: "Nov 2024",
+		title: "Real-Time RTOS Mobile Robot Platform",
+		description:
+			"Deterministic multi-threaded mobile robot running Keil RTX RTOS on ARM Cortex-M (FRDM-KL25Z) paired with ESP32 Bluetooth telemetry and UART ISRs.",
+		tags: ["Keil RTX RTOS", "ARM Cortex-M", "ESP32", "C", "UART ISR"],
+		previewType: "video",
+		previewSrc: "/cg2271.mp4",
+		previewPoster: "/rtos-car.jpg",
+		previewAlt: "Real-time RTOS mobile robot controlled via PS4 Bluetooth link.",
+	},
+	{
+		slug: "fpga-synthesizer",
+		category: "Hardware / FPGA",
+		date: "Jul 2024",
+		title: "Sub-10ns FPGA 1PPS Frequency Synthesizer",
+		description:
+			"Verilog 1PPS synchronization module on a Tang Nano 20K FPGA achieving 6.5–9.0 ns timing precision against Caesium atomic clocks, verified via Allan deviation.",
+		tags: ["Verilog", "Tang Nano 20K FPGA", "6.5–9.0 ns Sync", "Allan Deviation"],
+		previewType: "image",
+		previewSrc:
+			"https://opengraph.githubassets.com/1/ryryry-3302/fpga_frequency_synthesizer",
+		previewAlt: "FPGA frequency synthesizer repository overview.",
+	},
+	{
+		slug: "flair-ai",
+		category: "Applied AI",
+		date: "Mar 2025",
+		title: "Flair AI — Real-Time Multimodal Voice & Grading Agent",
+		description:
+			"End-to-end multimodal writing and bilingual voice-feedback system built for 826 Valencia (~400 students) using Gemini, Brainbase, Twilio, and React.",
+		tags: ["Gemini", "Twilio", "React", "WebSockets"],
+		previewType: "image",
+		previewSrc: "/flairaicover.png",
+		previewAlt: "Flair AI writing assistant cover image.",
+		award: "1st Place · $1,500 · AI for Good Hackathon, San Francisco",
 	},
 ];
 
 function Preview({ project }: { project: Project }) {
-	if (project.previewType === "video") {
-		return (
-			<div className="relative h-56 overflow-hidden bg-pokemon-darkblue md:h-64">
+	return (
+		<div className="relative aspect-[16/10] overflow-hidden border-b border-zinc-200/80 bg-zinc-950 dark:border-zinc-800/80">
+			{project.previewType === "video" ? (
 				<video
-					className="h-full w-full object-cover"
+					className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
 					autoPlay
 					muted
 					loop
@@ -111,138 +115,87 @@ function Preview({ project }: { project: Project }) {
 				>
 					<source src={project.previewSrc} />
 				</video>
-				<div className="absolute inset-0 bg-gradient-to-t from-[#130a22] via-[#130a22]/15 to-transparent" />
-			</div>
-		);
-	}
-
-	return (
-		<div className="relative h-56 overflow-hidden bg-pokemon-darkblue md:h-64">
-			<img
-				src={project.previewSrc}
-				alt={project.previewAlt}
-				loading="lazy"
-				className="h-full w-full object-cover"
-			/>
-			<div className="absolute inset-0 bg-gradient-to-t from-[#130a22] via-[#130a22]/10 to-transparent" />
+			) : (
+				<img
+					src={project.previewSrc}
+					alt={project.previewAlt}
+					loading="lazy"
+					className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+				/>
+			)}
+			<div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
 		</div>
 	);
 }
 
 export function ProjectCarousel() {
-	const scrollRef = useRef<HTMLDivElement>(null);
-	const [canScrollLeft, setCanScrollLeft] = useState(false);
-	const [canScrollRight, setCanScrollRight] = useState(true);
-
-	const scroll = (direction: "left" | "right") => {
-		if (!scrollRef.current) return;
-		const scrollAmount = scrollRef.current.clientWidth * 0.85;
-		scrollRef.current.scrollBy({
-			left: direction === "left" ? -scrollAmount : scrollAmount,
-			behavior: "smooth",
-		});
-	};
-
-	const checkScroll = () => {
-		if (!scrollRef.current) return;
-		const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-		setCanScrollLeft(scrollLeft > 0);
-		setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
-	};
-
-	useEffect(() => {
-		checkScroll();
-		window.addEventListener("resize", checkScroll);
-		return () => window.removeEventListener("resize", checkScroll);
-	}, []);
-
 	return (
-		<div className="relative group">
-			<button
-				onClick={() => scroll("left")}
-				className={`absolute left-0 top-1/2 -translate-y-1/2 z-50 p-3 bg-pokemon-blue pixel-border transition-all ${
-					canScrollLeft
-						? "opacity-100 translate-x-2"
-						: "opacity-0 pointer-events-none"
-				} group-hover:opacity-100 hover:bg-pokemon-darkblue`}
-			>
-				<ChevronLeft className="w-6 h-6 text-white" />
-			</button>
-			<button
-				onClick={() => scroll("right")}
-				className={`absolute right-0 top-1/2 -translate-y-1/2 z-50 p-3 bg-pokemon-blue pixel-border transition-all ${
-					canScrollRight
-						? "opacity-100 -translate-x-2"
-						: "opacity-0 pointer-events-none"
-				} group-hover:opacity-100 hover:bg-pokemon-darkblue`}
-			>
-				<ChevronRight className="w-6 h-6 text-white" />
-			</button>
-
-			<div
-				ref={scrollRef}
-				onScroll={checkScroll}
-				onLoad={checkScroll}
-				className="overflow-x-auto scrollbar-hide scroll-smooth snap-x snap-mandatory -mx-6 px-6 pb-4"
-				style={{ scrollPaddingLeft: "1.5rem", scrollPaddingRight: "1.5rem" }}
-			>
-				<div className="flex gap-6">
-					{projects.map((project, index) => (
-						<motion.div
-							key={project.slug}
-							initial={{ opacity: 0, x: 50 }}
-							whileInView={{ opacity: 1, x: 0 }}
-							viewport={{ once: true, margin: "-100px" }}
-							transition={{ duration: 0.5, delay: index * 0.1 }}
-							className="flex-shrink-0 w-[85vw] sm:w-[70vw] md:w-[60vw] lg:w-[45vw] xl:w-[600px] snap-start"
+		<div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+			{projects.map((project, index) => (
+				<motion.div
+					key={project.slug}
+					initial={false}
+					whileInView={{ opacity: 1, y: 0 }}
+					viewport={{ once: true, margin: "-40px" }}
+					transition={{ duration: 0.35, delay: index * 0.03 }}
+					className="h-full"
+				>
+					<Card className="group flex h-full flex-col">
+						<Link
+							href={`/projects/${project.slug}`}
+							className="flex h-full flex-col"
 						>
-							<Card>
-								<Link
-									href={`/projects/${project.slug}`}
-									className="block h-full overflow-hidden"
-								>
-									<Preview project={project} />
+							<Preview project={project} />
 
-									<div className="p-6 md:p-8">
-										<div className="flex flex-wrap items-center gap-3">
-											<span className="px-3 py-1 bg-pokemon-red/90 pixel-border text-[8px] font-pixel text-white uppercase tracking-tighter">
-												▶ {project.category}
-											</span>
-											<span className="text-[10px] text-white/60 font-pixel uppercase tracking-tighter">
-												{project.date}
-											</span>
-										</div>
-
-										<h3 className="mt-5 text-lg md:text-xl font-pixel text-pokemon-yellow group-hover:text-white transition-colors pokemon-glow uppercase tracking-tighter">
-											{project.title}
-										</h3>
-
-										<p className="mt-4 text-white/80 leading-relaxed font-pixel text-[10px] md:text-xs min-h-[4.5rem]">
-											{project.description}
-										</p>
-
-										<div className="mt-5 flex flex-wrap gap-3">
-											{project.tags.map((tag) => (
-												<span
-													key={tag}
-													className="px-2 py-1 bg-pokemon-blue/40 pixel-border text-[8px] text-white font-pixel"
-												>
-													{tag}
-												</span>
-											))}
-										</div>
-
-										<div className="mt-6 flex items-center text-[10px] text-pokemon-yellow font-pixel group-hover:text-white transition-colors uppercase tracking-tighter">
-											▶ View project
-											<ArrowUpRight className="ml-2 h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-										</div>
+							<div className="flex flex-1 flex-col justify-between p-6">
+								<div>
+									<div className="flex items-center justify-between gap-3">
+										<span className="rounded-md border border-zinc-200 bg-zinc-100/80 px-2.5 py-0.5 font-mono text-[11px] font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+											{project.category}
+										</span>
+										<span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+											{project.date}
+										</span>
 									</div>
-								</Link>
-							</Card>
-						</motion.div>
-					))}
-				</div>
-			</div>
+
+									{project.award ? (
+										<div className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-amber-300/60 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+											<Trophy className="h-3 w-3 shrink-0" />
+											<span>{project.award}</span>
+										</div>
+									) : null}
+
+									<h3 className="mt-3 text-lg font-semibold tracking-tight text-zinc-900 transition-colors group-hover:text-blue-600 dark:text-zinc-100 dark:group-hover:text-sky-400">
+										{project.title}
+									</h3>
+
+									<p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+										{project.description}
+									</p>
+								</div>
+
+								<div className="mt-6">
+									<div className="flex flex-wrap gap-1.5">
+										{project.tags.map((tag) => (
+											<span
+												key={tag}
+												className="rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] text-zinc-600 dark:bg-zinc-800/80 dark:text-zinc-300"
+											>
+												{tag}
+											</span>
+										))}
+									</div>
+
+									<div className="mt-4 flex items-center gap-1.5 text-xs font-medium text-zinc-900 transition-colors group-hover:text-blue-600 dark:text-zinc-200 dark:group-hover:text-sky-400">
+										<span>Read case study</span>
+										<ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+									</div>
+								</div>
+							</div>
+						</Link>
+					</Card>
+				</motion.div>
+			))}
 		</div>
 	);
 }

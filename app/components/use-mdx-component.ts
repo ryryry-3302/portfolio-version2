@@ -2,7 +2,10 @@ import React from "react";
 import ReactDOM from "react-dom";
 import * as jsxRuntime from "react/jsx-runtime";
 
-function getMDXComponent(code: string, globals: Record<string, unknown> = {}) {
+function getMDXComponent(
+	code: string,
+	globals: Record<string, unknown> = {},
+): React.FC<Record<string, unknown>> {
 	const scope = {
 		React,
 		ReactDOM,
@@ -15,11 +18,5 @@ function getMDXComponent(code: string, globals: Record<string, unknown> = {}) {
 }
 
 export function useMDXComponent(code: string) {
-	const [Component, setComponent] = React.useState<React.FC | null>(null);
-
-	React.useEffect(() => {
-		setComponent(() => getMDXComponent(code));
-	}, [code]);
-
-	return Component;
+	return React.useMemo(() => getMDXComponent(code), [code]);
 }

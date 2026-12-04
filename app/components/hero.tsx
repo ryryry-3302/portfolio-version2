@@ -1,128 +1,177 @@
 "use client";
+
 import { motion } from "framer-motion";
+import { ArrowDownRight, ArrowRight, Download, Github, Linkedin, Mail } from "lucide-react";
 import Link from "next/link";
-import Particles from "./particles";
+
+const highlights = [
+	{
+		label: "Robot Learning & Sim-to-Real",
+		value: "Genesis World, Tactile RL & Bimanual DLO · NUS M.Sc.",
+	},
+	{
+		label: "SLAM & Data Flywheel",
+		value: "Stereo ORB-SLAM3 & 100+ Hr SF Fold Dataset · ZeroshotData (SF)",
+	},
+	{
+		label: "Autonomy & Edge AI",
+		value: "3D Scene Graph Planning & 40+ LLMs Benchmarked · DSO",
+	},
+	{
+		label: "Academic & Exchange",
+		value: "B.Eng First Class Hons (4.75/5.0) · Stanford Visiting Student",
+	},
+];
 
 export function Hero() {
 	return (
 		<section
 			id="home"
-			className="relative flex items-center justify-center min-h-screen overflow-hidden bg-black"
+			className="relative overflow-hidden border-b border-zinc-200/80 px-6 pb-16 pt-28 md:pb-24 md:pt-36 dark:border-zinc-800/80"
 		>
-			{/* Deep Space Background */}
-			<div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-900 via-[#000000] to-black" />
-			<div className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:14px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
-			
-			<Particles
-				className="absolute inset-0 -z-10 animate-fade-in"
-				quantity={100}
+			<div
+				aria-hidden="true"
+				className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(113,113,122,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(113,113,122,0.08)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_15%,#000_55%,transparent_100%)] dark:bg-[linear-gradient(to_right,rgba(161,161,170,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(161,161,170,0.08)_1px,transparent_1px)]"
 			/>
 
-			{/* Content */}
-			<div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
+			<div className="relative mx-auto max-w-6xl">
 				<motion.div
-					initial={{ opacity: 0, scale: 0.8 }}
-					animate={{ opacity: 1, scale: 1 }}
-					transition={{ duration: 1, type: "spring" }}
-					className="mb-12"
+					initial={false}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ duration: 0.35 }}
 				>
-					<div className="inline-block px-6 py-3 bg-pokemon-red pixel-border-white mb-8 animate-pixel-bounce">
-						<span className="text-xs md:text-sm text-white font-pixel tracking-tighter">
-							VERSION 2.0 - 2026
+					<button
+						type="button"
+						onClick={() =>
+							document
+								.getElementById("visa-info")
+								?.scrollIntoView({ behavior: "smooth", block: "center" })
+						}
+						className="inline-flex items-center gap-2.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 shadow-sm transition-colors hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
+					>
+						<span className="relative flex h-2 w-2">
+							<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+							<span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+						</span>
+						<span>
+							San Francisco Bay Area &amp; Singapore ·{" "}
+							<span className="font-semibold text-zinc-900 dark:text-zinc-100">
+								US H-1B1 Visa Eligible
+							</span>{" "}
+							(No Lottery)
+						</span>
+						<ArrowDownRight className="h-3.5 w-3.5 text-zinc-400" />
+					</button>
+				</motion.div>
+
+				<motion.div
+					initial={false}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ duration: 0.35 }}
+					className="mt-8 max-w-4xl"
+				>
+					<p className="font-mono text-xs uppercase tracking-widest text-blue-600 sm:text-sm dark:text-sky-400">
+						Robotics Software Engineer · Robotics Engineer · Embodied AI Research
+					</p>
+					<div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+						<h1 className="text-4xl font-semibold tracking-tight text-zinc-900 sm:text-5xl lg:text-6xl dark:text-zinc-50">
+							Ryan Leong
+						</h1>
+						<span className="font-mono text-xs text-zinc-500 sm:text-sm dark:text-zinc-400">
+							Leong Ko Ryan Jasper
 						</span>
 					</div>
-				</motion.div>
-				
-				<motion.div
-					initial={{ opacity: 0, y: -50 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.8, delay: 0.2 }}
-					className="mb-12"
-				>
-					<p className="text-sm md:text-base font-pixel text-white mb-2 animate-pulse">
-						Wild Engineer appeared!
+					<p className="mt-5 max-w-3xl text-base leading-relaxed text-zinc-600 md:text-lg dark:text-zinc-400">
+						Building across the physical AI stack — from{" "}
+						<span className="font-medium text-zinc-900 dark:text-zinc-200">
+							Genesis World
+						</span>{" "}
+						physics simulation,{" "}
+						<span className="font-medium text-zinc-900 dark:text-zinc-200">
+							tactile sensing
+						</span>
+						, and{" "}
+						<span className="font-medium text-zinc-900 dark:text-zinc-200">
+							PyTorch RL
+						</span>{" "}
+						for bimanual deformable-object manipulation at NUS to stereo
+						visual-inertial{" "}
+						<span className="font-medium text-zinc-900 dark:text-zinc-200">
+							ORB-SLAM3
+						</span>
+						, 100+ hour robot demonstration data pipelines, and real-time
+						hardware bring-up across San Francisco and Singapore.
 					</p>
-					<h1 className="text-4xl md:text-6xl lg:text-7xl font-pixel text-white mb-4 pokemon-glow leading-tight">
-						<span className="text-pokemon-yellow">RYAN</span>
-						<br />
-						<span className="text-pokemon-red">LEONG</span>
-					</h1>
-					<div className="h-2 w-48 md:w-64 bg-pokemon-yellow mx-auto pixel-border" />
 				</motion.div>
-				
+
 				<motion.div
-					initial={{ opacity: 0 }}
-					animate={{ opacity: 1 }}
-					transition={{ duration: 0.8, delay: 0.5 }}
-					className="mb-12"
-				>
-					<p className="text-sm md:text-lg font-pixel text-pokemon-yellow mb-6 tracking-tighter">
-						ROBOTICS & EMBEDDED ENGINEER
-					</p>
-					
-					<motion.div
-						initial={{ opacity: 0 }}
-						animate={{ opacity: 1 }}
-						transition={{ duration: 0.8, delay: 1.2 }}
-						className="max-w-2xl mx-auto"
-					>
-						<button 
-							onClick={() => document.getElementById('visa-info')?.scrollIntoView({ behavior: 'smooth' })}
-							className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:border-pokemon-yellow/50 transition-colors cursor-pointer"
-						>
-							<span className="relative flex h-2 w-2">
-								<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pokemon-green opacity-75"></span>
-								<span className="relative inline-flex rounded-full h-2 w-2 bg-pokemon-green"></span>
-							</span>
-							<span className="text-xs md:text-sm text-white font-pixel">
-								Singapore Citizen — eligible for <span className="text-pokemon-yellow">H-1B1</span> (US–Singapore FTA)
-							</span>
-						</button>
-					</motion.div>
-				</motion.div>
-				
-				<motion.div
-					initial={{ opacity: 0, y: 20 }}
+					initial={false}
 					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.8, delay: 0.8 }}
-					className="flex flex-wrap items-center justify-center gap-8"
+					transition={{ duration: 0.35 }}
+					className="mt-8 flex flex-wrap items-center gap-3"
 				>
 					<Link
 						href="mailto:ryan.leong@u.nus.edu"
-						className="group relative px-8 py-4 bg-pokemon-blue text-white font-pixel text-xs md:text-sm pixel-border hover:bg-pokemon-darkblue transition-colors"
+						className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
 					>
-						<span className="relative z-10">▶ START CONTACT</span>
-						<div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+						<Mail className="h-4 w-4" />
+						Get in Touch
 					</Link>
 					<Link
 						href="/ryan_leong_robotics_resume_us.pdf"
 						target="_blank"
 						rel="noopener noreferrer"
 						download
-						className="group relative px-8 py-4 bg-pokemon-red text-white font-pixel text-xs md:text-sm pixel-border hover:bg-red-700 transition-colors"
+						className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 text-sm font-medium text-zinc-800 shadow-sm transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-800"
 					>
-						<span className="relative z-10">▶ DOWNLOAD RESUME</span>
-						<div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+						<Download className="h-4 w-4" />
+						Download Resume
 					</Link>
 					<Link
-						href="https://github.com/ryryry-3302"
-						target="_blank"
-						rel="noopener noreferrer"
-						className="group relative px-8 py-4 bg-pokemon-green text-white font-pixel text-xs md:text-sm pixel-border hover:bg-green-700 transition-colors"
+						href="/projects"
+						className="inline-flex items-center gap-2 rounded-xl border border-transparent px-4 py-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100"
 					>
-						<span className="relative z-10">▶ GITHUB REPO</span>
+						Explore Projects
+						<ArrowRight className="h-4 w-4" />
 					</Link>
+					<div className="flex items-center gap-2 sm:ml-2">
+						<Link
+							href="https://github.com/ryryry-3302"
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="GitHub"
+							className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition-colors hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
+						>
+							<Github className="h-4 w-4" />
+						</Link>
+						<Link
+							href="https://www.linkedin.com/in/ryanjasperkoleong/"
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="LinkedIn"
+							className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition-colors hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
+						>
+							<Linkedin className="h-4 w-4" />
+						</Link>
+					</div>
 				</motion.div>
-				
+
 				<motion.div
-					initial={{ opacity: 0 }}
-					animate={{ opacity: 1 }}
-					transition={{ delay: 1.5, duration: 1 }}
-					className="mt-20 animate-bounce"
+					initial={false}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ duration: 0.35 }}
+					className="mt-14 grid grid-cols-1 gap-6 border-t border-zinc-200/80 pt-8 sm:grid-cols-2 lg:grid-cols-4 dark:border-zinc-800/80"
 				>
-					<span className="text-sm font-pixel text-pokemon-yellow">
-						PRESS SCROLL TO START
-					</span>
+					{highlights.map((item) => (
+						<div key={item.label}>
+							<p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+								{item.label}
+							</p>
+							<p className="mt-1.5 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+								{item.value}
+							</p>
+						</div>
+					))}
 				</motion.div>
 			</div>
 		</section>

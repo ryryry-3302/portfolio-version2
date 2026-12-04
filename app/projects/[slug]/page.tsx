@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Footer } from "@/app/components/footer";
 import { Mdx } from "@/app/components/mdx";
+import { Navigation } from "@/app/components/nav";
+import {
+	StructuredData,
+	buildProjectArticleJsonLd,
+} from "@/app/components/structured-data";
+import { SITE_URL } from "@/app/lib/site";
 import { getAllProjects, getProject } from "../data";
 import { Header } from "./header";
 import "./mdx.css";
@@ -24,6 +32,56 @@ export async function generateStaticParams(): Promise<Params[]> {
 		}));
 }
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+	const { slug } = await params;
+	const project = await getProject(slug);
+
+	if (!project) {
+		return {
+			title: "Project Not Found",
+		};
+	}
+
+	const rawImage =
+		project.previewPoster ??
+		(project.previewType === "image" ? project.previewSrc : undefined);
+	const ogImage = rawImage
+		? rawImage.startsWith("http")
+			? rawImage
+			: `${SITE_URL}${rawImage}`
+		: `${SITE_URL}/og.png`;
+	const pageUrl = `${SITE_URL}/projects/${project.slug}`;
+
+	return {
+		title: project.title,
+		description: project.description,
+		alternates: {
+			canonical: `/projects/${project.slug}`,
+		},
+		openGraph: {
+			title: project.title,
+			description: project.description,
+			url: pageUrl,
+			type: "article",
+			publishedTime: project.date
+				? new Date(project.date).toISOString()
+				: undefined,
+			images: [
+				{
+					url: ogImage,
+					alt: project.previewAlt ?? project.title,
+				},
+			],
+		},
+		twitter: {
+			card: "summary_large_image",
+			title: project.title,
+			description: project.description,
+			images: [ogImage],
+		},
+	};
+}
+
 export default async function PostPage({ params }: Props) {
 	const { slug } = await params;
 	const project = await getProject(slug);
@@ -33,16 +91,16 @@ export default async function PostPage({ params }: Props) {
 	}
 
 	return (
-		<div
-			data-project-detail="true"
-			className="min-h-screen overflow-hidden bg-[#1a0d2e] text-[#f5efe2]"
-		>
-			<div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top,rgba(255,222,0,0.1),transparent_24%),radial-gradient(circle_at_18%_20%,rgba(106,90,205,0.16),transparent_32%),linear-gradient(180deg,#24153f_0%,#1a0d2e_42%,#130a22_100%)]" />
+		<div className="min-h-screen">
+			<StructuredData data={buildProjectArticleJsonLd(project)} />
+			<Navigation />
 			<Header project={project} />
 
-			<article className="relative z-10 mx-auto max-w-5xl px-5 pb-24 pt-10 md:px-8 md:pt-14">
+			<article className="mx-auto max-w-4xl px-6 pb-24 pt-10">
 				<Mdx code={project.body.code} />
 			</article>
+
+			<Footer />
 		</div>
 	);
 }
